@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Claude Code & Skills 入门教程</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;500;600&family=Noto+Sans+SC:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:          #F6F3EE;
+      --surface:     #FDFCFA;
+      --surface-2:   #F0EDE6;
+      --border:      #DDD8CF;
+      --border-soft: #EAE6DF;
+      --text:        #2A2724;
+      --text-muted:  #6B6460;
+      --text-light:  #9C9590;
+      --accent:      #4E7D70;
+      --accent-dark: #3A5F55;
+      --accent-bg:   #EBF3F0;
+      --warn:        #8B6914;
+      --warn-bg:     #FBF5E6;
+      --code-bg:     #EDECE8;
+      --tag-bg:      #E5EFF0;
+      --tag-text:    #2E5F5F;
+      --red:         #A04040;
+      --red-bg:      #F9EEEE;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Noto Serif SC', Georgia, serif;
+      font-size: 15px;
+      line-height: 1.85;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(246, 243, 238, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 40px;
+      height: 52px;
+    }
+
+    .nav-brand {
+      font-family: 'Noto Sans SC', sans-serif;
+      font-weight: 500;
+      font-size: 14px;
+      color: var(--accent-dark);
+      letter-spacing: .04em;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 32px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-family: 'Noto Sans SC', sans-serif;
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--text-muted);
+      text-decoration: none;
+      letter-spacing: .03em;
+      transition: color .2s;
+    }
+
+    .nav-links a:hover { color: var(--accent); }
+
+    /* ── HERO ── */
+    .hero {
+      text-align: center;
+      padding: 72px 24px 56px;
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .hero-eyebrow {
+      font-family: 'Noto Sans SC', sans-serif;
+      font-size: 12px;
+      font-weight: 400;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 16px;
+    }
+
+    .hero h1 {
+      font-size: 36px;
+      font-weight: 500;
+      line-height: 1.3;
+      color: var(--text);
+      margin-bottom: 16px;
+    }
+
+    .hero p {
+      font-size: 16px;
+      color: var(--text-muted);
+      line-height: 1.8;
+    }
+
+    /* ── LAYOUT ── */
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 0 24px 80px;
+    }
+
+    /* ── PART DIVIDER ── */
+    .part-divider {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      margin: 64px 0 40px;
+    }
+
+    .part-divider::before,
+    .part-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .part-badge {
+      flex-shrink: 0;
+      background: var(--accent);
+      color: #fff;
+      font-family: 'Noto Sans SC', sans-serif;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      padding: 5px 16px;
+      border-radius: 20px;
+    }
+
+    /* ── SECTION HEADING ── */
+    h2 {
+      font-size: 22px;
+      font-weight: 500;
+      color: var(--text);
+      margin: 44px 0 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    h3 {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+      margin: 28px 0 10px;
+      font-family: 'Noto Sans SC', sans-serif;
+    }
+
+    p { margin-bottom: 14px; color: var(--text); }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* ── CODE ── */
+    code {
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+      font-size: 13px;
+      background: var(--code-bg);
+      color: var(--accent-dark);
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+
+    pre {
+      background: #272520;
+      border-radius: 10px;
+      padding: 20px 24px;
+      overflow-x: auto;
+      margin: 14px 0 20px;
+      border: 1px solid #1a1816;
+    }
+
+    pre code {
+      background: none;
+      border: none;
+      color: #D4CFCA;
+      font-size: 13.5px;
+      padding: 0;
+      line-height: 1.7;
+    }
+
+    .comment { color: #6E6860; }
+    .cmd     { color: #84C4A8; }
+    .flag    { color: #C4A884; }
+    .str     { color: #A8C484; }
+    .kw      { color: #C48484; }
+
+    /* ── CALLOUT ── */
+    .callout {
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin: 18px 0;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .callout-icon {
+      font-size: 16px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .callout-body { flex: 1; font-size: 14px; line-height: 1.75; }
+    .callout-body strong { font-weight: 600; }
+
+    .callout.tip    { background: var(--accent-bg); border: 1px solid #C5DDD8; }
+    .callout.tip .callout-icon { color: var(--accent); }
+    .callout.warn   { background: var(--warn-bg);   border: 1px solid #E8D89A; }
+    .callout.warn .callout-icon { color: var(--warn); }
+    .callout.info   { background: #EEF1F8; border: 1px solid #C8D3E8; }
+    .callout.info .callout-icon { color: #4A5A8A; }
+
+    /* ── STEP LIST ── */
+    .steps { list-style: none; counter-reset: step; margin: 16px 0 20px; }
+
+    .steps > li {
+      counter-increment: step;
+      position: relative;
+      padding: 0 0 28px 52px;
+    }
+
+    .steps > li::before {
+      content: counter(step);
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 30px;
+      height: 30px;
+      background: var(--accent);
+      color: #fff;
+      font-family: 'Noto Sans SC', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .steps > li::after {
+      content: '';
+      position: absolute;
+      left: 15px;
+      top: 30px;
+      bottom: 0;
+      width: 1px;
+      background: var(--border);
+    }
+
+    .steps > li:last-child::after { display: none; }
+
+    .steps > li > strong {
+      display: block;
+      font-family: 'Noto Sans SC', sans-serif;
+      font-size: 15px;
+      margin-bottom: 6px;
+      margin-top: 4px;
+    }
+
+    /* ── COMMAND TABLE ── */
+    .cmd-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0 24px;
+      font-size: 14px;
+    }
+
+    .cmd-table thead tr {
+      background: var(--surface-2);
+    }
+
+    .cmd-table th {
+      text-align: left;
+      padding: 10px 14px;
+      font-family: 'Noto Sans SC', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: .05em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .cmd-table td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-soft);
+      vertical-align: top;
+      line-height: 1.65;
+    }
+
+    .cmd-table tr:hover td { background: var(--surface); }
+
+    .cmd-table td:first-child {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      color: var(--accent-dark);
+      white-space: nowrap;
+    }
+
+    /* ── SKILL CARDS ── */
+    .skill-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 16px;
+      margin: 20px 0;
+    }
+
+    .skill-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+      transition: border-color .2s, box-shadow .2s;
+    }
+
+    .skill-card:hover {
+      border-color: var(--accent);
+      box-shadow: 0 2px 12px rgba(78,125,112,.08);
+    }
+
+    .skill-card-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .skill-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: var(--accent-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .skill-card-meta { flex: 1; }
+
+    .skill-name {
+      font-family: 'Noto Sans SC', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .skill-invoke {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--text-light);
+    }
+
+    .skill-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+
+    .skill-tag {
+      display: inline-block;
+      background: var(--tag-bg);
+      color: var(--tag-text);
+      font-family: 'Noto Sans SC', sans-serif;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-top: 8px;
+      margin-right: 4px;
+    }
+
+    /* ── INLINE BADGE ── */
+    .badge {
+      display: inline-block;
+      font-family: 'Noto Sans SC', sans-serif;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: 500;
+      vertical-align: middle;
+    }
+
+    .badge-green { background: #E0F0E8; color: #2A6040; }
+    .badge-blue  { background: #E0EAF8; color: #2A4070; }
+    .badge-gold  { background: #F5EDD6; color: #6A4A10; }
+
+    /* ── HIGHLIGHT BOX ── */
+    .highlight-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+      padding: 16px 20px;
+      margin: 18px 0;
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 40px;
+      text-align: center;
+      font-family: 'Noto Sans SC', sans-serif;
+      font-size: 13px;
+      color: var(--text-light);
+    }
+
+    /* ── TOC ── */
+    .toc {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px 24px;
+      margin-bottom: 40px;
+    }
+
+    .toc h4 {
+      font-family: 'Noto Sans SC', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .toc ol {
+      list-style: none;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px 24px;
+    }
+
+    .toc li {
+      font-size: 13.5px;
+    }
+
+    .toc a { color: var(--text-muted); }
+    .toc a:hover { color: var(--accent); text-decoration: none; }
+
+    .toc .toc-part {
+      font-family: 'Noto Sans SC', sans-serif;
+      font-size: 11px;
+      color: var(--accent);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      grid-column: 1 / -1;
+      margin-top: 10px;
+      margin-bottom: 2px;
+    }
+
+    /* ── PLATFORM TABS ── */
+    .platform-tabs { margin: 14px 0 6px; }
+
+    .tab-row { display: flex; gap: 0; margin-bottom: 0; }
+
+    .tab-btn {
+      font-family: 'Noto Sans SC', sans-serif;
+      font-size: 12px;
+      padding: 6px 16px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: background .15s, color .15s;
+    }
+
+    .tab-btn:first-child { border-radius: 6px 0 0 0; }
+    .tab-btn:last-child  { border-radius: 0 6px 0 0; }
+    .tab-btn + .tab-btn  { border-left: none; }
+
+    .tab-btn.active {
+      background: #272520;
+      color: #D4CFCA;
+      border-color: #1a1816;
+      border-bottom-color: #272520;
+    }
+
+    .tab-content > pre { margin-top: 0; border-radius: 0 8px 8px 8px; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+  </style>
+</head>
+<body>
+
+<!-- ── NAV ── -->
+<nav>
+  <span class="nav-brand">Claude · 实操手册</span>
+  <ul class="nav-links">
+    <li><a href="#part1">Claude Code</a></li>
+    <li><a href="#part2">Skills</a></li>
+    <li><a href="#hot-skills">热门 Skills</a></li>
+  </ul>
+</nav>
+
+<!-- ── HERO ── -->
+<div class="hero">
+  <div class="hero-eyebrow">零基础 · 实操导向 · 直接上手</div>
+  <h1>Claude Code & Skills<br>入门实操手册</h1>
+  <p>两篇干货教程，从安装配置到日常使用，<br>看完即可动手，不绕弯子。</p>
+</div>
+
+<!-- ── MAIN ── -->
+<div class="container">
+
+  <!-- TOC -->
+  <div class="toc">
+    <h4>目录</h4>
+    <ol>
+      <li class="toc-part">第一部分 · Claude Code</li>
+      <li><a href="#what-is">什么是 Claude Code</a></li>
+      <li><a href="#install">安装与配置</a></li>
+      <li><a href="#first-run">第一次运行</a></li>
+      <li><a href="#slash-cmds">斜杠命令速查</a></li>
+      <li><a href="#workflow">实战工作流</a></li>
+      <li><a href="#tips">进阶技巧</a></li>
+      <li class="toc-part">第二部分 · Skills</li>
+      <li><a href="#skill-what">什么是 Skills</a></li>
+      <li><a href="#skill-use">如何使用</a></li>
+      <li><a href="#skill-create">创建自己的 Skill</a></li>
+      <li><a href="#hot-skills">热门 Skills 推荐</a></li>
+    </ol>
+  </div>
+
+  <!-- ════════════════════════════════════════ -->
+  <!--  PART 1: CLAUDE CODE                    -->
+  <!-- ════════════════════════════════════════ -->
+  <div class="part-divider" id="part1">
+    <span class="part-badge">第一部分</span>
+  </div>
+
+  <h2 style="border-bottom:none; margin-bottom:4px; font-size:28px;">Claude Code 入门</h2>
+  <p style="color:var(--text-muted); margin-bottom:0;">命令行里的 AI 编程助手</p>
+
+  <!-- 1. 什么是 -->
+  <h2 id="what-is">什么是 Claude Code</h2>
+
+  <p>Claude Code 是 Anthropic 出品的 <strong>命令行 AI 编程工具</strong>。你在终端里开一个会话，它可以直接读写你的代码文件、执行 Shell 命令、查找 bug、写测试、做重构——不是单纯聊天，而是真的能"动手"的 AI 同事。</p>
+
+  <div class="callout tip">
+    <div class="callout-icon">✦</div>
+    <div class="callout-body"><strong>一句话定位：</strong>把 Claude 嵌进你的终端，像操作同事一样操作代码库。</div>
+  </div>
+
+  <!-- 2. 安装 -->
+  <h2 id="install">安装与配置</h2>
+
+  <h3>前置条件</h3>
+  <ul style="padding-left:20px; margin-bottom:14px; line-height:2;">
+    <li>Node.js ≥ 18（运行 <code>node -v</code> 检查）</li>
+    <li>npm ≥ 8（Node 自带）</li>
+    <li>Anthropic 账号 + API Key（或 Claude Pro / Max 订阅）</li>
+  </ul>
+
+  <h3>安装</h3>
+
+  <div class="platform-tabs">
+    <div class="tab-row">
+      <button class="tab-btn active" onclick="switchTab(event,'install','mac')">macOS / Linux</button>
+      <button class="tab-btn" onclick="switchTab(event,'install','win')">Windows</button>
+    </div>
+    <div class="tab-content" id="install-tabs">
+      <div class="tab-pane active" id="install-mac">
+<pre><code><span class="comment"># 全局安装</span>
+<span class="cmd">npm install -g @anthropic-ai/claude-code</span>
+
+<span class="comment"># 验证安装</span>
+<span class="cmd">claude --version</span></code></pre>
+      </div>
+      <div class="tab-pane" id="install-win">
+<pre><code><span class="comment"># 以管理员身份运行 PowerShell</span>
+<span class="cmd">npm install -g @anthropic-ai/claude-code</span>
+
+<span class="comment"># 验证</span>
+<span class="cmd">claude --version</span></code></pre>
+      </div>
+    </div>
+  </div>
+
+  <h3>配置 API Key</h3>
+
+  <ol class="steps">
+    <li>
+      <strong>获取 API Key</strong>
+      访问 <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a> → API Keys → 创建新 Key，复制备用。
+    </li>
+    <li>
+      <strong>方式一：首次运行时交互配置（推荐新手）</strong>
+      直接运行 <code>claude</code>，它会引导你输入 API Key，自动保存到 <code>~/.claude</code>。
+    </li>
+    <li>
+      <strong>方式二：环境变量</strong>
+<pre><code><span class="comment"># 加到 ~/.zshrc 或 ~/.bashrc</span>
+<span class="kw">export</span> <span class="flag">ANTHROPIC_API_KEY</span>=<span class="str">"sk-ant-xxxx"</span></code></pre>
+    </li>
+    <li>
+      <strong>方式三：.env 文件（项目级）</strong>
+<pre><code><span class="comment"># 项目根目录 .env</span>
+<span class="flag">ANTHROPIC_API_KEY</span>=<span class="str">sk-ant-xxxx</span></code></pre>
+    </li>
+  </ol>
+
+  <div class="callout warn">
+    <div class="callout-icon">⚠</div>
+    <div class="callout-body"><strong>安全提示：</strong>不要把 API Key 提交到 Git。在 <code>.gitignore</code> 里加上 <code>.env</code>。</div>
+  </div>
+
+  <!-- 3. 第一次运行 -->
+  <h2 id="first-run">第一次运行</h2>
+
+  <ol class="steps">
+    <li>
+      <strong>进入你的项目目录</strong>
+<pre><code><span class="cmd">cd ~/myproject</span></code></pre>
+    </li>
+    <li>
+      <strong>启动 Claude Code</strong>
+<pre><code><span class="cmd">claude</span></code></pre>
+      你会看到一个交互式提示符，就像普通终端但多了 Claude 在旁边。
+    </li>
+    <li>
+      <strong>输入第一个任务</strong>
+<pre><code><span class="comment"># 示例：让 Claude 了解你的项目</span>
+> 帮我梳理一下这个项目的结构，主要入口在哪里？
+
+<span class="comment"># 示例：直接改代码</span>
+> src/utils.js 第 42 行有个空指针，帮我修了
+
+<span class="comment"># 示例：写新功能</span>
+> 给 user.service.ts 加一个 getUserByEmail 方法，要带错误处理</code></pre>
+    </li>
+    <li>
+      <strong>确认或拒绝操作</strong>
+      Claude 会在真正写文件或执行命令前，展示它打算做什么并等你确认（<kbd>y</kbd> 确认，<kbd>n</kbd> 拒绝）。
+    </li>
+  </ol>
+
+  <div class="callout tip">
+    <div class="callout-icon">✦</div>
+    <div class="callout-body"><strong>一次性任务，不想交互？</strong>用 <code>claude -p "你的任务"</code> 直接跑，适合脚本集成。</div>
+  </div>
+
+  <!-- 4. 斜杠命令 -->
+  <h2 id="slash-cmds">斜杠命令速查</h2>
+
+  <p>在会话中输入 <code>/</code> 开头的命令可以控制 Claude Code 的行为：</p>
+
+  <table class="cmd-table">
+    <thead>
+      <tr>
+        <th>命令</th>
+        <th>作用</th>
+        <th>常用场景</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>/help</td>
+        <td>显示所有命令帮助</td>
+        <td>忘了命令时查</td>
+      </tr>
+      <tr>
+        <td>/clear</td>
+        <td>清空当前会话上下文</td>
+        <td>切换任务、上下文太长时</td>
+      </tr>
+      <tr>
+        <td>/compact</td>
+        <td>压缩对话历史（节省 token）</td>
+        <td>长会话继续工作</td>
+      </tr>
+      <tr>
+        <td>/status</td>
+        <td>查看当前会话状态、token 用量</td>
+        <td>了解消耗情况</td>
+      </tr>
+      <tr>
+        <td>/config</td>
+        <td>打开配置界面</td>
+        <td>修改模型、权限等设置</td>
+      </tr>
+      <tr>
+        <td>/model</td>
+        <td>切换使用的模型</td>
+        <td>在 Opus / Sonnet / Haiku 间切</td>
+      </tr>
+      <tr>
+        <td>/permissions</td>
+        <td>查看和管理文件操作权限</td>
+        <td>授权或限制 Claude 能动的目录</td>
+      </tr>
+      <tr>
+        <td>/memory</td>
+        <td>查看 Claude 的记忆文件</td>
+        <td>了解它记住了哪些偏好</td>
+      </tr>
+      <tr>
+        <td>/doctor</td>
+        <td>检查安装是否正常</td>
+        <td>遇到问题时排查</td>
+      </tr>
+      <tr>
+        <td>/exit 或 /quit</td>
+        <td>退出会话</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td>/review</td>
+        <td>触发代码审查 skill</td>
+        <td>提交前做 code review</td>
+      </tr>
+      <tr>
+        <td>/init</td>
+        <td>为项目生成 CLAUDE.md 配置文件</td>
+        <td>新项目初始化</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>键盘快捷键</h3>
+
+  <table class="cmd-table">
+    <thead>
+      <tr><th>快捷键</th><th>作用</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>↑ / ↓</td><td>浏览历史输入</td></tr>
+      <tr><td>Ctrl + C</td><td>中断当前操作</td></tr>
+      <tr><td>Ctrl + L</td><td>清屏（不清上下文）</td></tr>
+      <tr><td>Esc</td><td>取消当前输入</td></tr>
+      <tr><td>Shift + Tab</td><td>切换自动接受模式（auto-accept）</td></tr>
+    </tbody>
+  </table>
+
+  <!-- 5. 工作流 -->
+  <h2 id="workflow">实战工作流</h2>
+
+  <h3>🔧 场景一：修 Bug</h3>
+<pre><code><span class="comment"># 1. 直接描述报错</span>
+> TypeError: Cannot read properties of undefined (reading 'map')
+  在 src/components/UserList.tsx 第 28 行，帮我找原因并修复
+
+<span class="comment"># 2. 也可以先让它读文件</span>
+> 读一下 src/components/UserList.tsx，第 20-40 行有个 bug</code></pre>
+
+  <h3>✍️ 场景二：加新功能</h3>
+<pre><code><span class="comment"># 描述需求 + 约束，越具体越好</span>
+> 在 services/order.service.ts 里加一个 cancelOrder 方法：
+> - 参数：orderId: string, reason: string
+> - 只有 status 为 'pending' 的订单才能取消
+> - 取消后发邮件通知（调用已有的 EmailService.send）
+> - 用 TypeScript 写，加 JSDoc 注释</code></pre>
+
+  <h3>🔍 场景三：代码审查</h3>
+<pre><code><span class="comment"># 审查整个 PR 改动（先 git diff 输出结果）</span>
+> 我刚写了这些改动，帮我 review 一下安全性和性能：
+> [粘贴 git diff 内容]
+
+<span class="comment"># 或用斜杠命令</span>
+> /review</code></pre>
+
+  <h3>🧪 场景四：写测试</h3>
+<pre><code>> 给 src/utils/validator.ts 里的 validateEmail 函数
+> 写 Jest 单元测试，覆盖正常、边界、异常三类情况</code></pre>
+
+  <h3>📁 CLAUDE.md：给 Claude 的项目说明书</h3>
+
+  <p>在项目根目录放一个 <code>CLAUDE.md</code>，Claude 每次启动都会读它，这样你不用每次重复说明背景：</p>
+
+<pre><code><span class="comment"># CLAUDE.md 示例</span>
+
+<span class="str">## 项目简介</span>
+电商后台管理系统，Java + Spring Boot 3 + MySQL
+
+<span class="str">## 编码规范</span>
+- 所有新代码用 Java 17+ 语法
+- Service 层必须写接口
+- 禁止在 Controller 直接写业务逻辑
+- 异常统一用 BusinessException 包装
+
+<span class="str">## 常用命令</span>
+- 启动：mvn spring-boot:run
+- 测试：mvn test
+- 打包：mvn package -DskipTests
+
+<span class="str">## 注意事项</span>
+- 数据库连接在 application-local.yml（不提交 git）
+- UserMapper.xml 不要改，是自动生成的</code></pre>
+
+  <div class="callout tip">
+    <div class="callout-icon">✦</div>
+    <div class="callout-body">用 <code>/init</code> 命令让 Claude 自动扫描项目并生成初版 CLAUDE.md，再手动补充细节。</div>
+  </div>
+
+  <!-- 6. 进阶技巧 -->
+  <h2 id="tips">进阶技巧</h2>
+
+  <h3>① 使用 --dangerously-skip-permissions 跳过确认（慎用）</h3>
+<pre><code><span class="comment"># 自动化脚本中用，不会每步停下来问你</span>
+<span class="cmd">claude --dangerously-skip-permissions -p "帮我把所有 console.log 替换成 logger.info"</span></code></pre>
+
+  <div class="callout warn">
+    <div class="callout-icon">⚠</div>
+    <div class="callout-body">跳过确认意味着 Claude 会直接修改文件。在生产代码上操作前，<strong>务必先提交 git</strong>。</div>
+  </div>
+
+  <h3>② 管道模式：与其他命令组合</h3>
+<pre><code><span class="comment"># 把 git diff 传给 Claude 做 review</span>
+<span class="cmd">git diff HEAD~1 | claude -p "review 这些改动，指出潜在问题"</span>
+
+<span class="comment"># 把错误日志传给 Claude 分析</span>
+<span class="cmd">cat error.log | claude -p "分析这些错误，给出修复方案"</span></code></pre>
+
+  <h3>③ 多文件任务：明确说明范围</h3>
+<pre><code><span class="comment"># 指定范围，避免 Claude 乱改</span>
+> 只修改 src/auth/ 目录下的文件，
+> 把 JWT 过期时间从 1 小时改为 24 小时</code></pre>
+
+  <h3>④ 让 Claude 记住你的偏好</h3>
+<pre><code>> 记住：我的项目用 pnpm 不用 npm，以后装包都用 pnpm</code></pre>
+  <p>Claude 会把这条偏好存入 <code>~/.claude/CLAUDE.md</code>（全局记忆），之后所有项目都会遵守。</p>
+
+  <h3>⑤ MCP 扩展能力</h3>
+  <p>通过 MCP（Model Context Protocol）可以给 Claude Code 接入外部工具，比如 Slack、数据库、JIRA 等。安装后 Claude 可以直接操作这些系统。</p>
+<pre><code><span class="comment"># 查看已安装的 MCP</span>
+<span class="cmd">claude mcp list</span>
+
+<span class="comment"># 添加一个 MCP Server</span>
+<span class="cmd">claude mcp add my-server -- npx -y my-mcp-server</span></code></pre>
+
+
+  <!-- ════════════════════════════════════════ -->
+  <!--  PART 2: SKILLS                         -->
+  <!-- ════════════════════════════════════════ -->
+  <div class="part-divider" id="part2">
+    <span class="part-badge">第二部分</span>
+  </div>
+
+  <h2 style="border-bottom:none; margin-bottom:4px; font-size:28px;">Skills 入门</h2>
+  <p style="color:var(--text-muted); margin-bottom:0;">让 Claude 有记忆、有套路、有专长</p>
+
+  <!-- 什么是 -->
+  <h2 id="skill-what">什么是 Skills</h2>
+
+  <p>Skills 是 <strong>可复用的任务执行方案</strong>。你把一套完整的工作流程写进一个 <code>SKILL.md</code> 文件，之后每次遇到同类任务，Claude 就自动按这个方案执行，不用每次重新解释需求。</p>
+
+  <div class="highlight-box">
+    <strong>一个比喻：</strong><br>
+    如果说 CLAUDE.md 是"项目说明书"，那 Skills 就是"标准作业流程（SOP）"。你把 SOP 交给 Claude，它照着做，每次都一致、不遗漏。
+  </div>
+
+  <p>Skills 的本质是一段 Markdown 文本，告诉 Claude：</p>
+  <ul style="padding-left:20px; line-height:2.1; margin-bottom:16px;">
+    <li>这个任务的目标是什么</li>
+    <li>执行步骤是什么</li>
+    <li>输出格式是什么</li>
+    <li>有哪些注意事项</li>
+  </ul>
+
+  <!-- 如何使用 -->
+  <h2 id="skill-use">如何使用 Skills</h2>
+
+  <h3>在 Cowork 模式中使用</h3>
+
+  <p>在 Claude 桌面端的 Cowork 模式里，直接用自然语言描述任务，Claude 会自动识别并触发对应的 Skill：</p>
+
+<pre><code><span class="comment"># 这些描述会自动触发对应 Skill</span>
+> 帮我生成一份 Word 文档，内容是本季度销售报告   → 触发 docx skill
+> 把这个数据做成 Excel 表格                       → 触发 xlsx skill
+> 给这些需求做技术方案                             → 触发 backend-detailed-design skill
+> 分析一下这份代码扫描报告                         → 触发 code-scan-report skill</code></pre>
+
+  <h3>在 Claude Code 中使用斜杠命令</h3>
+
+<pre><code><span class="comment"># 格式：/skill-name 或直接触发</span>
+> /review               <span class="comment"># 触发代码审查 skill</span>
+> /init                 <span class="comment"># 触发项目初始化 skill</span></code></pre>
+
+  <h3>安装第三方 Skills</h3>
+
+<pre><code><span class="comment"># Skills 通常打包在 Plugin（.plugin 文件）里</span>
+<span class="comment"># 在 Cowork 桌面端：设置 → Plugins → 安装</span>
+
+<span class="comment"># 或通过 Claude Code 命令行安装 MCP</span>
+<span class="cmd">claude mcp add my-skill-server</span></code></pre>
+
+  <!-- 创建 -->
+  <h2 id="skill-create">创建自己的 Skill</h2>
+
+  <p>每个 Skill 是一个目录，里面至少有一个 <code>SKILL.md</code> 文件：</p>
+
+<pre><code>my-skills/
+├── weekly-report/
+│   └── SKILL.md          <span class="comment"># 周报生成 skill</span>
+├── code-review/
+│   └── SKILL.md          <span class="comment"># code review skill</span>
+└── deploy-checklist/
+    └── SKILL.md          <span class="comment"># 上线检查 skill</span></code></pre>
+
+  <h3>SKILL.md 模板</h3>
+
+<pre><code><span class="str">---</span>
+<span class="flag">name</span>: weekly-report
+<span class="flag">description</span>: <span class="str">|
+  生成团队周报。当用户说"写周报"、"生成周报"、
+  "整理本周工作"时触发。</span>
+<span class="str">---</span>
+
+<span class="comment"># 周报生成 Skill</span>
+
+<span class="str">## 目标</span>
+根据用户提供的工作记录，生成格式规范的团队周报。
+
+<span class="str">## 执行步骤</span>
+
+1. 询问用户本周完成的事项（如未提供）
+2. 询问下周计划（如未提供）
+3. 询问是否有风险或阻塞项
+4. 按以下格式生成周报
+
+<span class="str">## 输出格式</span>
+
+### 本周完成
+- [事项1]：[简要说明]
+- [事项2]：[简要说明]
+
+### 下周计划
+- [计划1]
+- [计划2]
+
+### 风险 & 阻塞
+- [如无填"无"]
+
+<span class="str">## 注意事项</span>
+- 语言简洁，每条不超过 30 字
+- 用第一人称（"我"、"我们"）
+- 技术细节不展开，只写结果</code></pre>
+
+  <div class="callout tip">
+    <div class="callout-icon">✦</div>
+    <div class="callout-body">
+      <strong>用 <code>task-skill-creator</code> 快速生成 Skill：</strong><br>
+      完成一次任务后告诉 Claude "把这个任务变成 skill"，它会自动帮你提炼 SKILL.md，省去手写的麻烦。
+    </div>
+  </div>
+
+  <h3>让 Claude Code 加载你的 Skills</h3>
+
+<pre><code><span class="comment"># 在 CLAUDE.md 里声明 skills 目录</span>
+<span class="str">## Skills</span>
+本项目的自定义 skills 在 .claude/skills/ 目录下。
+
+<span class="comment"># 或在全局配置文件 ~/.claude/CLAUDE.md 里声明</span></code></pre>
+
+
+  <!-- ════════════════════════════════════════ -->
+  <!--  HOT SKILLS                             -->
+  <!-- ════════════════════════════════════════ -->
+  <h2 id="hot-skills">热门 Skills 推荐</h2>
+
+  <p>以下是目前社区中使用率最高、最具实战价值的 Skills，覆盖文档生产、开发全链路和工作自动化三大场景。</p>
+
+  <h3 style="margin-top:28px;">📄 文档生产类</h3>
+
+  <div class="skill-grid">
+
+    <div class="skill-card">
+      <div class="skill-card-header">
+        <div class="skill-icon">📝</div>
+        <div class="skill-card-meta">
+          <div class="skill-name">docx</div>
+          <div class="skill-invoke">触发词：Word文档 / .docx / 报告</div>
+        </div>
+      </div>
+      <div class="skill-desc">生成格式专业的 Word 文档。支持目录、标题层级、表格、页码、页眉页脚。从零创建或基于已有内容重排。适合报告、方案书、会议纪要。</div>
+      <span class="skill-tag">文档</span><span class="skill-tag">高频</span>
+    </div>
+
+    <div class="skill-card">
+      <div class="skill-card-header">
+        <div class="skill-icon">📊</div>
+        <div class="skill-card-meta">
+          <div class="skill-name">xlsx</div>
+          <div class="skill-invoke">触发词：Excel / 表格 / .xlsx</div>
+        </div>
+      </div>
+      <div class="skill-desc">创建和编辑 Excel 文件，支持公式、条件格式、多 Sheet、图表。从 CSV 转换、数据清洗、预算模板、数据分析表格都能搞定。</div>
+      <span class="skill-tag">表格</span><span class="skill-tag">高频</span>
+    </div>
+
+    <div class="skill-card">
+      <div class="skill-card-header">
+        <div class="skill-icon">🎞️</div>
+        <div class="skill-card-meta">
+          <div class="skill-name">pptx</div>
+          <div class="skill-invoke">触发词：PPT / 演讲稿 / 幻灯片</div>
+        </div>
+      </div>
+      <div class="skill-desc">制作 PowerPoint 演示文稿。支持读取/修改已有 PPT，也可从零制作。处理模板、布局、备注页，是最常被触发的输出类 skill 之一。</div>
+      <span class="skill-tag">演示</span><span class="skill-tag">高频</span>
+    </div>
+
+    <div class="skill-card">
+      <div class="skill-card-header">
+        <div class="skill-icon">📄</div>
+        <div class="skill-card-meta">
+          <div class="skill-name">pdf</div>
+          <div class="skill-invoke">触发词：PDF / 合并 / 提取</div>
+        </div>
+      </div>
+      <div class="skill-desc">全功能 PDF 处理工具箱。提取文字和表格、合并/拆分文件、旋转页面、填写表单、加水印、OCR 扫描件。</div>
+      <span class="skill-tag">文档</span>
+    </div>
+
+    <div class="skill-card">
+      <div class="skill-card-header">
+        <div class="skill-icon">🎨</div>
+        <div class="skill-card-meta">
+          <div class="skill-name">canvas-design</div>
+          <div class="skill-invoke">触发词：海报 / 设计图 / 视觉稿</div>
+        </div>
+      </div>
+      <div class="skill-desc">生成 PNG/PDF 格式的视觉设计作品。适合制作海报、活动宣传图、封面图等静态设计内容，输出即可印刷级别。</div>
+      <span class="skill-tag">设计</span>
+    </div>
+
+    <div class="skill-card">
+      <div class="skill-card-header">
+        <div class="skill-icon">✍️</div>
+        <div class="skill-card-meta">
+          <div class="skill-name">doc-coauthoring</div>
+          <div class="skill-invoke">触发词：写文档 / 技术方案 / 决策文档</div>
+        </div>
+      </div>
+      <div class="skill-desc">结构化协作撰写文档的工作流。引导你完整传递背景、迭代打磨内容、验证文档是否达到目标读者理解要求。写技术方案和提案的最佳伴侣。</div>
+      <span class="skill-tag">协作</span><span class="skill-tag">推荐</span>
+    </div>
+
+  </div>
+
+  <h3 style="margin-top:36px;">⚙️ 后端研发全链路</h3>
+
+  <div class="skill-grid">
+
+    <div class="skill-card">
+      <div class="skill-card-header">
+        <div class="skill-icon">🏗️</div>
+        <div class="skill-card-meta">
+          <div class="skill-name">backend-dev</div>
+          <div class="skill-invoke">触发词：开发XX功能 / 实现XX模块</div>
+        </div>
+      </div>
+      <div class="skill-desc">后端研发全流程编排 Skill，是总入口。按顺序编排 7 个子阶段：需求拆解 → 详细设计 → DDL 设计 → API 设计 → 编码实现 → 功能验证 → 交付物整理。</div>
+      <span class="skill-tag">后端</span><span class="skill-tag">全流程</span><span class="skill-tag">推荐</span>
+    </div>
+
+    <div class="skill-card">
+      <div class="skill-card-header">
+        <div class="skill-icon">📋</div>
+        <div class="skill-card-meta">
+          <div class="skill-name">backend-requirement-breakdown</div>
+          <div class="skill-invoke">触发词：需求分析 / 任务拆分</div>
+        </div>
+      </div>
+      <div class="skill-desc">将业务需求拆解为可执行的技术任务列表，评估复杂度，识别技术风险点，明确需求边界。输入 PRD，输出开发任务清单。</div>
+      <span class="skill-tag">后端</span><span class="skill-tag">阶段0</span>
+    </div>
+
+    <div class="skill-card">
+      <div class="skill-card-header">
+        <div class="skill-icon">📐</div>
+        <div class="skill-card-meta">
+          <div class="skill-name">backend-detailed-design</div>
+          <div class="skill-invoke">触发词：技术方案 / 架构设计 / 详设</div>
+        </div>
+      </div>
+      <div class="skill-desc">编写完整的后端技术方案，包含模块划分、流程设计、关键类图、时序图。输入任务列表，输出设计文档。</div>
+      <span class="skill-tag">后端</span><span class="skill-tag">阶段1</span>
+    </div>
+
+    <div class="skill-card">
+      <div class="skill-card-header">
+        <div class="skill-icon">🗄️</div>
+        <div class="skill-card-meta">
+          <div class="skill-name">backend-ddl-design</div>
+          <div class="skill-invoke">触发词：数据库设计 / DDL / 建表</div>
+        </div>
+      </div>
+      <div class="skill-desc">设计数据库表结构，生成建表 DDL。支持达梦8、MySQL、PostgreSQL。输出字段定义、索引、ER 图和迁移策略。</div>
+      <span class="skill-tag">后端</span><span class="skill-tag">阶段2a</span>
+    </div>
+
+    <div class="skill-card">
+      <div class="skill-card-header">
+        <div class="skill-icon">🔌</div>
+        <div class="skill-card-meta">
+          <div class="skill-name">backend-api-design</div>
+          <div class="skill-invoke">触发词：接口设计 / API文档</div>
+        </div>
+      </div>
+      <div class="skill-desc">设计 RESTful API，输出接口文档。覆盖请求方法、路径、参数、请求/响应体、错误码、版本管理、异步接口设计。</div>
+      <span class="skill-tag">后端</span><span class="skill-tag">阶段2b</span>
+    </div>
+
+    <div class="skill-card">
+      <div class="skill-card-header">
+        <div class="skill-icon">✅</div>
+        <div class="skill-card-meta">
+          <div class="skill-name">backend-verification</div>
+          <div class="skill-invoke">触发词：功能测试 / 验收测试</div>
+        </div>
+      </div>
+      <div class="skill-desc">对已实现的后端代码进行功能验证，覆盖正常流程、边界场景和异常场景，生成验证报告。</div>
+      <span class="skill-tag">后端</span><span class="skill-tag">阶段4</span>
+    </div>
+
+  </div>
+
+  <h3 style="margin-top:36px;">🤖 工作自动化 & Skill 管理</h3>
+
+  <div class="skill-grid">
+
+    <div class="skill-card">
+      <div class="skill-card-header">
+        <div class="skill-icon">🔬</div>
+        <div class="skill-card-meta">
+          <div class="skill-name">code-scan-report</div>
+          <div class="skill-invoke">触发词：扫描报告 / 漏洞分析 / Checkmarx</div>
+        </div>
+      </div>
+      <div class="skill-desc">分析代码安全扫描报告（Checkmarx、CEPRI 等），生成包含统计图表、逐条缺陷分析、错误代码片段和修复建议的可视化报告与 Excel 文件。</div>
+      <span class="skill-tag">安全</span><span class="skill-tag">推荐</span>
+    </div>
+
+    <div class="skill-card">
+      <div class="skill-card-header">
+        <div class="skill-icon">🌐</div>
+        <div class="skill-card-meta">
+          <div class="skill-name">mcp-builder</div>
+          <div class="skill-invoke">触发词：构建MCP / 写MCP Server</div>
+        </div>
+      </div>
+      <div class="skill-desc">帮你构建高质量的 MCP Server，把外部 API 和服务接入 Claude。支持 Python（FastMCP）和 TypeScript（MCP SDK）两种实现。</div>
+      <span class="skill-tag">MCP</span><span class="skill-tag">高级</span>
+    </div>
+
+    <div class="skill-card">
+      <div class="skill-card-header">
+        <div class="skill-icon">💡</div>
+        <div class="skill-card-meta">
+          <div class="skill-name">task-skill-creator</div>
+          <div class="skill-invoke">触发词：把这个变成skill / 沉淀经验</div>
+        </div>
+      </div>
+      <div class="skill-desc">把刚完成的任务经验提炼成可复用的 Skill。任务完成后说"把这个任务变成 skill"即可触发，自动生成 SKILL.md。这是积累团队 AI 最佳实践的核心工具。</div>
+      <span class="skill-tag">Skill管理</span><span class="skill-tag">推荐</span>
+    </div>
+
+    <div class="skill-card">
+      <div class="skill-card-header">
+        <div class="skill-icon">🛠️</div>
+        <div class="skill-card-meta">
+          <div class="skill-name">skill-creator</div>
+          <div class="skill-invoke">触发词：创建skill / 优化skill</div>
+        </div>
+      </div>
+      <div class="skill-desc">从零创建、修改和优化 Skill。可以跑 eval 测试 Skill 效果，分析触发准确率，是维护 Skill 生态的专用工具。</div>
+      <span class="skill-tag">Skill管理</span>
+    </div>
+
+    <div class="skill-card">
+      <div class="skill-card-header">
+        <div class="skill-icon">🔄</div>
+        <div class="skill-card-meta">
+          <div class="skill-name">update-skill</div>
+          <div class="skill-invoke">自动触发：用完 Skill 后给反馈</div>
+        </div>
+      </div>
+      <div class="skill-desc">当你对某个 Skill 的执行结果不满意、提出改进意见时自动触发，把反馈写回 SKILL.md，让 Skill 越用越聪明。无需手动调用。</div>
+      <span class="skill-tag">Skill管理</span><span class="skill-tag">自动</span>
+    </div>
+
+    <div class="skill-card">
+      <div class="skill-card-header">
+        <div class="skill-icon">⏰</div>
+        <div class="skill-card-meta">
+          <div class="skill-name">schedule</div>
+          <div class="skill-invoke">触发词：每天 / 定时 / 每周</div>
+        </div>
+      </div>
+      <div class="skill-desc">创建或更新定时任务。当你说"每天早上发一次周报"、"每小时检查一次"，Claude 会自动配置定时执行的 Skill，不需要你懂 cron 语法。</div>
+      <span class="skill-tag">自动化</span>
+    </div>
+
+  </div>
+
+  <div class="callout info" style="margin-top:32px;">
+    <div class="callout-icon">💬</div>
+    <div class="callout-body">
+      <strong>Tips：如何搜索更多 Skills？</strong><br>
+      在 Cowork 中说 <em>"有没有帮我做 X 的 skill"</em>，Claude 会搜索插件注册表并给出推荐。也可以去 <a href="https://docs.claude.com" target="_blank">docs.claude.com</a> 查看官方文档和插件市场。
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<!-- ── FOOTER ── -->
+<footer>
+  <p>Claude Code &amp; Skills 入门手册 · 2026 · 基于 Anthropic 官方文档整理</p>
+  <p style="margin-top:6px;">更多资料：<a href="https://docs.claude.com" target="_blank">docs.claude.com</a></p>
+</footer>
+
+<script>
+  function switchTab(e, group, pane) {
+    const container = document.getElementById(group + '-tabs');
+    container.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    document.getElementById(group + '-' + pane).classList.add('active');
+
+    const tabRow = e.target.closest('.platform-tabs').querySelector('.tab-row');
+    tabRow.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    e.target.classList.add('active');
+  }
+</script>
+</body>
+</html>

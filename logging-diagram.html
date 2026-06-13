@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Java Logging Ecosystem</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: system-ui, -apple-system, sans-serif;
+    background: #F8F7FF;
+    color: #111;
+    padding: 32px 16px 64px;
+  }
+
+  .container { max-width: 640px; margin: 0 auto; }
+
+  /* 标题 */
+  .eyebrow {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.1em;
+    text-transform: uppercase; color: #7C3AED; margin-bottom: 6px;
+  }
+  h1 { font-size: 22px; font-weight: 600; line-height: 1.2; margin-bottom: 5px; }
+  .subtitle { font-size: 13px; color: #6B7280; margin-bottom: 20px; }
+
+  /* SVG 图 */
+  svg { display: block; width: 100%; cursor: default; }
+  .node-group { cursor: pointer; }
+  .node-group:hover rect.main-rect { filter: brightness(0.96); }
+
+  /* 详情面板 */
+  #detail-panel {
+    margin-top: 14px;
+    border-radius: 10px;
+    padding: 16px 18px;
+    display: none;
+    border-left-width: 4px;
+    border-left-style: solid;
+    border-top-width: 1.5px; border-top-style: solid;
+    border-right-width: 1.5px; border-right-style: solid;
+    border-bottom-width: 1.5px; border-bottom-style: solid;
+  }
+
+  .panel-header {
+    display: flex; justify-content: space-between;
+    align-items: flex-start; margin-bottom: 12px;
+  }
+  .badge {
+    display: inline-block; font-size: 10px; font-weight: 600;
+    letter-spacing: 0.07em; text-transform: uppercase;
+    padding: 2px 8px; border-radius: 4px; margin-right: 6px;
+  }
+  .author-badge { display: inline-block; font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 4px; }
+  .status-badge {
+    font-size: 11px; padding: 3px 10px; border-radius: 20px;
+    font-weight: 600; white-space: nowrap; flex-shrink: 0;
+  }
+  .panel-title { font-size: 18px; font-weight: 700; margin: 4px 0 2px; }
+  .panel-meta { font-size: 12px; color: #6B7280; }
+
+  /* 折叠 section */
+  .section { border-bottom: 1px solid rgba(0,0,0,0.07); }
+  .section-toggle {
+    width: 100%; text-align: left; background: none; border: none;
+    padding: 9px 0; cursor: pointer;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 13px; font-weight: 600; font-family: inherit;
+  }
+  .section-icon { font-size: 16px; line-height: 1; opacity: 0.6; }
+  .section-body {
+    font-size: 13px; line-height: 1.75; color: #374151;
+    padding-bottom: 10px; display: none;
+  }
+  .section-body.open { display: block; }
+
+  /* 代码块 */
+  .code-block {
+    background: #1E1E2E; border-radius: 8px;
+    padding: 12px 14px; overflow-x: auto; margin-top: 14px;
+  }
+  .code-block pre {
+    margin: 0; font-size: 11px; line-height: 1.7;
+    color: #CDD6F4; font-family: monospace; white-space: pre;
+  }
+
+  /* 快速决策 */
+  #quick-guide {
+    margin-top: 14px; padding: 12px 16px;
+    background: #F9FAFB; border-radius: 8px;
+    font-size: 12px; color: #6B7280; line-height: 1.9;
+  }
+  #quick-guide strong { color: #374151; }
+  #quick-guide code {
+    background: #E5E7EB; padding: 1px 4px;
+    border-radius: 3px; font-family: monospace;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <p class="eyebrow">Java Logging Ecosystem</p>
+  <h1>SLF4J · Logback · Log4j</h1>
+  <p class="subtitle">点击节点查看详情 · 点击详情中的小标题展开说明</p>
+
+  <!-- ════════════ SVG 关系图 ════════════ -->
+  <svg viewBox="0 0 620 500" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M2 1L8 5L2 9" fill="none" stroke="#9CA3AF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </marker>
+      <marker id="arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M2 1L8 5L2 9" fill="none" stroke="#7C3AED" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </marker>
+    </defs>
+
+    <!-- 你的代码 -->
+    <rect x="185" y="14" width="250" height="50" rx="8" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.5" stroke-dasharray="5 3"/>
+    <text x="310" y="36" text-anchor="middle" font-size="13" font-weight="600" fill="#5B21B6">你的业务代码</text>
+    <text x="310" y="54" text-anchor="middle" font-size="11" fill="#7C3AED">logger.info("msg") — 只认 SLF4J 接口</text>
+
+    <!-- 你的代码 → SLF4J -->
+    <line x1="310" y1="64" x2="310" y2="98" stroke="#7C3AED" stroke-width="1.5" marker-end="url(#arr-purple)"/>
+
+    <!-- SLF4J -->
+    <rect id="rect-slf4j" x="100" y="100" width="420" height="60" rx="10"
+      fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.5"
+      class="main-rect" style="cursor:pointer" onclick="selectNode('slf4j')"/>
+    <text x="310" y="127" text-anchor="middle" font-size="14" font-weight="700" fill="#5B21B6" style="pointer-events:none">SLF4J</text>
+    <text x="310" y="148" text-anchor="middle" font-size="11" fill="#7C3AED" style="pointer-events:none">门面层 / Facade — 只定义接口，不负责输出</text>
+
+    <!-- SLF4J → 三个实现 (虚线) -->
+    <line x1="127" y1="160" x2="127" y2="266" stroke="#9CA3AF" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+    <line x1="309" y1="160" x2="309" y2="266" stroke="#0D9488" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+    <line x1="491" y1="160" x2="491" y2="266" stroke="#2563EB" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+
+    <!-- binding 标签 -->
+    <text x="127" y="218" text-anchor="middle" font-size="10" fill="#9CA3AF">binding</text>
+    <text x="309" y="218" text-anchor="middle" font-size="10" fill="#0D9488">native</text>
+    <text x="491" y="218" text-anchor="middle" font-size="10" fill="#6B7280">bridge 可选</text>
+
+    <!-- Log4j 1.x -->
+    <g class="node-group" onclick="selectNode('log4j1')">
+      <rect id="rect-log4j1" x="50" y="268" width="155" height="72" rx="8" fill="#FAFAFA" stroke="#9CA3AF" stroke-width="1" class="main-rect"/>
+      <rect x="50" y="268" width="155" height="72" rx="8" fill="none" stroke="#DC2626" stroke-width="1.5" stroke-dasharray="5 3" style="pointer-events:none"/>
+      <text x="127" y="292" text-anchor="middle" font-size="13" font-weight="700" fill="#6B7280" style="pointer-events:none">Log4j 1.x</text>
+      <text x="127" y="310" text-anchor="middle" font-size="10" fill="#9CA3AF" style="pointer-events:none">鼻祖 · 2001 · EOL</text>
+      <rect x="153" y="320" width="46" height="14" rx="3" fill="#FEF3C7" style="pointer-events:none"/>
+      <text x="176" y="330" text-anchor="middle" font-size="9" font-weight="600" fill="#92400E" style="pointer-events:none">Ceki 系</text>
+    </g>
+
+    <!-- Logback -->
+    <g class="node-group" onclick="selectNode('logback')">
+      <rect id="rect-logback" x="232" y="268" width="155" height="72" rx="8" fill="#FAFAFA" stroke="#0D9488" stroke-width="1" class="main-rect"/>
+      <text x="309" y="292" text-anchor="middle" font-size="13" font-weight="700" fill="#0D9488" style="pointer-events:none">Logback</text>
+      <text x="309" y="310" text-anchor="middle" font-size="10" fill="#0D948899" style="pointer-events:none">原生实现 · 推荐</text>
+      <rect x="335" y="320" width="46" height="14" rx="3" fill="#FEF3C7" style="pointer-events:none"/>
+      <text x="358" y="330" text-anchor="middle" font-size="9" font-weight="600" fill="#92400E" style="pointer-events:none">Ceki 系</text>
+    </g>
+
+    <!-- Log4j 2.x -->
+    <g class="node-group" onclick="selectNode('log4j2')">
+      <rect id="rect-log4j2" x="414" y="268" width="155" height="72" rx="8" fill="#FAFAFA" stroke="#2563EB" stroke-width="1" class="main-rect"/>
+      <text x="491" y="292" text-anchor="middle" font-size="13" font-weight="700" fill="#2563EB" style="pointer-events:none">Log4j 2.x</text>
+      <text x="491" y="310" text-anchor="middle" font-size="10" fill="#2563EB99" style="pointer-events:none">高性能 · 2014</text>
+      <rect x="517" y="320" width="46" height="14" rx="3" fill="#DBEAFE" style="pointer-events:none"/>
+      <text x="540" y="330" text-anchor="middle" font-size="9" font-weight="600" fill="#1E40AF" style="pointer-events:none">Apache 系</text>
+    </g>
+
+    <!-- 作者关系弧线：Log4j1 ↔ Logback（同一作者） -->
+    <path d="M 127 340 Q 218 380 309 340" fill="none" stroke="#D97706" stroke-width="1.2" stroke-dasharray="4 3"/>
+    <text x="218" y="372" text-anchor="middle" font-size="9" fill="#92400E">同一作者 Ceki Gülcü</text>
+
+    <!-- Apache 独立重写标注 -->
+    <path d="M 491 340 Q 521 368 521 378" fill="none" stroke="#93C5FD" stroke-width="1" stroke-dasharray="3 3"/>
+    <text x="526" y="372" text-anchor="start" font-size="9" fill="#1D4ED8">Apache 独立重写</text>
+    <text x="526" y="383" text-anchor="start" font-size="9" fill="#1D4ED8">与 1.x 不兼容</text>
+
+    <!-- 实现 → Appender -->
+    <line x1="309" y1="340" x2="309" y2="392" stroke="#0D9488" stroke-width="1.5" marker-end="url(#arr)"/>
+    <line x1="491" y1="340" x2="491" y2="392" stroke="#2563EB" stroke-width="1.5" marker-end="url(#arr)"/>
+
+    <!-- Appender 层 -->
+    <rect x="70" y="394" width="480" height="50" rx="8" fill="#F9FAFB" stroke="#D1D5DB" stroke-width="1"/>
+    <text x="310" y="415" text-anchor="middle" font-size="13" font-weight="600" fill="#374151">Appender（输出目标）</text>
+    <text x="310" y="433" text-anchor="middle" font-size="11" fill="#6B7280">Console · File · RollingFile · DB · Kafka · Sentry…</text>
+
+    <!-- 图例 -->
+    <rect x="70" y="458" width="480" height="36" rx="6" fill="none" stroke="#E5E7EB" stroke-width="0.5"/>
+    <rect x="84" y="467" width="28" height="14" rx="3" fill="#FEF3C7"/>
+    <text x="98" y="477" text-anchor="middle" font-size="9" font-weight="600" fill="#92400E">Ceki 系</text>
+    <text x="122" y="477" font-size="10" fill="#6B7280">Log4j 1.x · SLF4J · Logback（同一作者设计体系）</text>
+    <rect x="84" y="484" width="28" height="12" rx="3" fill="#DBEAFE"/>
+    <text x="98" y="493" text-anchor="middle" font-size="9" font-weight="600" fill="#1E40AF">Apache</text>
+    <text x="122" y="493" font-size="10" fill="#6B7280">Log4j 2.x（Apache 社区重写，与 1.x 无代码继承关系）</text>
+  </svg>
+
+  <!-- ════════════ 详情面板 ════════════ -->
+  <div id="detail-panel">
+    <div class="panel-header">
+      <div>
+        <div style="margin-bottom:4px">
+          <span id="tag-badge" class="badge"></span>
+          <span id="author-badge" class="author-badge"></span>
+        </div>
+        <div id="panel-title" class="panel-title"></div>
+        <div id="panel-meta" class="panel-meta"></div>
+      </div>
+      <span id="status-badge" class="status-badge"></span>
+    </div>
+    <div id="sections-container"></div>
+    <div class="code-block"><pre id="code-content"></pre></div>
+  </div>
+
+  <!-- ════════════ 快速决策 ════════════ -->
+  <div id="quick-guide">
+    <strong>快速决策</strong><br/>
+    · Spring Boot 项目 → 用默认的 SLF4J + Logback，不需要改任何配置<br/>
+    · 每秒百万级日志 / 极低延迟 → 考虑 Log4j 2.x 全异步模式<br/>
+    · 遗留代码用了 Log4j 1.x → 用 <code>log4j-over-slf4j</code> 桥接，代码零修改<br/>
+    · Log4j 2.x 版本 &lt; 2.17.1 → 立刻升级，存在 log4shell RCE 漏洞
+  </div>
+
+</div>
+
+<script>
+const DATA = {
+  slf4j: {
+    title: "SLF4J",
+    subtitle: "Simple Logging Facade for Java",
+    color: "#7C3AED",
+    bg: "#F5F3FF",
+    tag: "Facade / API 层",
+    tagColor: "#7C3AED",
+    author: "Ceki Gülcü",
+    authorBadge: "ceki",
+    year: "2005",
+    status: "active",
+    statusLabel: "✓ 活跃维护",
+    sections: [
+      { title: "定位", content: "SLF4J 是一个「门面」，不是日志实现。它只定义了一套接口（Logger / LoggerFactory），真正的日志输出由运行时 classpath 里的 binding jar 决定。你的代码只依赖 SLF4J，切换后端实现时一行业务代码都不需要改。" },
+      { title: "核心机制", content: "启动时 SLF4J 会扫描 classpath，找到唯一的 StaticLoggerBinder（SLF4J 1.x）或 SLF4JServiceProvider（SLF4J 2.x）完成绑定。如果找到多个 binding，会打印警告并随机选一个——这是生产中常见的 jar 冲突问题的根源。" },
+      { title: "适用场景", content: "几乎所有 Java 项目都该用它作为日志 API。库/SDK 作者尤其应该依赖 SLF4J 而非某个具体实现，让使用者自主选择后端。" },
+      { title: "注意事项", content: "占位符用 {} 而非 String.format，这样在 log level 未启用时不会拼接字符串，有性能收益。例：log.debug(\"user={}, action={}\", userId, action)。" }
+    ],
+    code: `import org.slf4j.Logger;\nimport org.slf4j.LoggerFactory;\n\nLogger log = LoggerFactory.getLogger(MyClass.class);\nlog.info("Hello, {}", name);   // {} 占位符，不触发字符串拼接\nlog.debug("user={}, cost={}ms", userId, elapsed);\n\n// 检查 level 后再组织复杂消息（极端性能场景）\nif (log.isDebugEnabled()) {\n  log.debug("expensive: {}", heavyCompute());\n}`
+  },
+  logback: {
+    title: "Logback",
+    subtitle: "SLF4J 原生实现",
+    color: "#0D9488",
+    bg: "#F0FDFA",
+    tag: "Spring Boot 默认",
+    tagColor: "#0D9488",
+    author: "Ceki Gülcü",
+    authorBadge: "ceki",
+    year: "2006",
+    status: "active",
+    statusLabel: "✓ 活跃维护",
+    sections: [
+      { title: "定位", content: "Logback 是 SLF4J 的「官配」实现，由同一作者在离开 Log4j 后重新设计。它无需任何 binding 适配层，直接实现 SLF4J 接口，是 Spring Boot 的默认日志框架。" },
+      { title: "核心机制", content: "三个模块：logback-core（基础框架）、logback-classic（SLF4J 实现 + Logger 层级）、logback-access（HTTP 访问日志）。日志事件经 Logger → Filter → Appender → Encoder 管道处理。RollingFileAppender 支持按时间/大小滚动，内置压缩。" },
+      { title: "适用场景", content: "Spring Boot / Spring Cloud 项目的首选。配置灵活（XML/Groovy），支持 Spring Profile 条件配置。99% 的业务项目无需更换，开箱即用。" },
+      { title: "注意事项", content: "默认是同步写日志，高吞吐场景下会成为瓶颈。可用 AsyncAppender 包装解决。另外 logback.xml 里的 scan=\"true\" 支持热加载配置，生产环境很实用。" }
+    ],
+    code: `<!-- logback-spring.xml（支持 Spring Profile） -->\n<configuration>\n  <!-- 按天滚动，保留 30 天 -->\n  <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">\n    <file>logs/app.log</file>\n    <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">\n      <fileNamePattern>logs/app.%d{yyyy-MM-dd}.log.gz</fileNamePattern>\n      <maxHistory>30</maxHistory>\n    </rollingPolicy>\n    <encoder>\n      <pattern>%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>\n    </encoder>\n  </appender>\n\n  <!-- 异步包装，避免 I/O 阻塞业务线程 -->\n  <appender name="ASYNC" class="ch.qos.logback.classic.AsyncAppender">\n    <appender-ref ref="FILE"/>\n    <queueSize>1024</queueSize>\n  </appender>\n\n  <root level="INFO">\n    <appender-ref ref="ASYNC"/>\n  </root>\n</configuration>`
+  },
+  log4j1: {
+    title: "Log4j 1.x",
+    subtitle: "Java 日志框架的鼻祖",
+    color: "#9CA3AF",
+    bg: "#F9FAFB",
+    tag: "⚠ 已停止维护",
+    tagColor: "#DC2626",
+    author: "Ceki Gülcü",
+    authorBadge: "ceki",
+    year: "2001",
+    status: "eol",
+    statusLabel: "✗ EOL (2015)",
+    sections: [
+      { title: "历史定位", content: "2001 年发布，是 Java 生态第一个成熟的日志框架，奠定了 Logger 层级、Appender、Layout 三层模型，影响了后续所有框架的设计。鼎盛期几乎所有 Java 项目都在用。" },
+      { title: "为什么被抛弃", content: "作者 Ceki Gülcü 与 Apache 社区产生分歧后离开，框架陷入停滞。2015 年官方宣布 End of Life，不再修复任何漏洞。架构上也有缺陷：不支持参数化日志（没有 {} 占位符），存在线程安全问题。" },
+      { title: "漏洞风险", content: "log4shell（CVE-2021-44228）严格说是 Log4j 2.x 的漏洞，但 Log4j 1.x 同样存在多个未修复的 RCE 漏洞（CVE-2019-17571 等）。已停止维护意味着永远不会有补丁，生产环境绝对不可使用。" },
+      { title: "迁移方案", content: "引入 log4j-over-slf4j.jar，它实现了 Log4j 1.x 的所有接口，会将所有调用静默路由到 SLF4J。业务代码无需修改，只换 pom/gradle 依赖即可完成迁移。" }
+    ],
+    code: `<!-- pom.xml：一键桥接迁移，业务代码零修改 -->\n\n<!-- 第一步：排除旧依赖 -->\n<exclusion>\n  <groupId>log4j</groupId>\n  <artifactId>log4j</artifactId>\n</exclusion>\n\n<!-- 第二步：加入桥接 jar（它实现了 log4j 全部接口） -->\n<dependency>\n  <groupId>org.slf4j</groupId>\n  <artifactId>log4j-over-slf4j</artifactId>\n  <version>2.0.9</version>\n</dependency>\n\n<!-- 第三步：加入 Logback 作为真正的实现 -->\n<dependency>\n  <groupId>ch.qos.logback</groupId>\n  <artifactId>logback-classic</artifactId>\n  <version>1.4.14</version>\n</dependency>`
+  },
+  log4j2: {
+    title: "Log4j 2.x",
+    subtitle: "Apache 现代重写版",
+    color: "#2563EB",
+    bg: "#EFF6FF",
+    tag: "高性能场景",
+    tagColor: "#2563EB",
+    author: "Apache 社区",
+    authorBadge: "apache",
+    year: "2014",
+    status: "active",
+    statusLabel: "✓ 活跃维护",
+    sections: [
+      { title: "定位", content: "Apache 在 Ceki 离开后对 Log4j 的彻底重写，与 1.x 完全不兼容（包名从 org.apache.log4j 变为 org.apache.logging.log4j）。它有自己的 API 层（log4j-api）和实现层（log4j-core），可以独立使用，也可以通过 bridge 融入 SLF4J 生态。" },
+      { title: "核心机制", content: "最大亮点是异步日志：基于 LMAX Disruptor 无锁环形队列，异步模式下吞吐量可达 Logback 的 10-20 倍，99th percentile 延迟低两个数量级。插件化架构让自定义 Appender / Layout / Filter 非常简单，只需加 @Plugin 注解。" },
+      { title: "适用场景", content: "日志量极大（每秒百万级）、对延迟敏感的场景：交易系统、实时数据处理、游戏服务器。也适合需要高度定制化日志管道的项目。普通业务系统用 Logback 已经足够。" },
+      { title: "注意事项", content: "log4shell（CVE-2021-44228）就是 Log4j 2.x 的漏洞，2.x 的 JNDI Lookup 功能被利用实现 RCE。务必升级到 2.17.1+（已默认禁用 JNDI）。另外 Log4j2 的 XML 配置比 Logback 复杂，学习成本略高。" }
+    ],
+    code: `<!-- pom.xml：Spring Boot 项目替换为 Log4j2 -->\n<dependency>\n  <groupId>org.springframework.boot</groupId>\n  <artifactId>spring-boot-starter-web</artifactId>\n  <exclusions>\n    <exclusion>  <!-- 排除默认的 Logback -->\n      <groupId>org.springframework.boot</groupId>\n      <artifactId>spring-boot-starter-logging</artifactId>\n    </exclusion>\n  </exclusions>\n</dependency>\n<dependency>\n  <groupId>org.springframework.boot</groupId>\n  <artifactId>spring-boot-starter-log4j2</artifactId>\n</dependency>\n\n<!-- 全异步模式：JVM 启动参数加 -->\n<!-- -Dlog4j2.contextSelector=org.apache.logging.log4j.core.async.AsyncLoggerContextSelector -->`
+  }
+};
+
+let currentNode = null;
+
+function selectNode(id) {
+  // 同一个节点再点一次 → 收起
+  if (currentNode === id) {
+    currentNode = null;
+    document.getElementById('detail-panel').style.display = 'none';
+    document.getElementById('quick-guide').style.display = 'block';
+    resetRects();
+    return;
+  }
+  currentNode = id;
+  const d = DATA[id];
+
+  // 高亮选中节点
+  resetRects();
+  const rect = document.getElementById('rect-' + id);
+  if (rect) {
+    rect.setAttribute('fill', d.color + '22');
+    rect.setAttribute('stroke-width', '2');
+  }
+
+  // 填充面板
+  const panel = document.getElementById('detail-panel');
+  panel.style.display = 'block';
+  panel.style.background = d.bg;
+  panel.style.borderLeftColor = d.color;
+  panel.style.borderTopColor = d.color + '44';
+  panel.style.borderRightColor = d.color + '44';
+  panel.style.borderBottomColor = d.color + '44';
+
+  // tag badge
+  const tagBadge = document.getElementById('tag-badge');
+  tagBadge.textContent = d.tag;
+  tagBadge.style.color = d.tagColor;
+  tagBadge.style.background = d.tagColor + '18';
+
+  // author badge
+  const authorBadge = document.getElementById('author-badge');
+  authorBadge.textContent = d.author;
+  if (d.authorBadge === 'ceki') {
+    authorBadge.style.color = '#92400E';
+    authorBadge.style.background = '#FEF3C7';
+  } else {
+    authorBadge.style.color = '#1E40AF';
+    authorBadge.style.background = '#DBEAFE';
+  }
+
+  document.getElementById('panel-title').textContent = d.title;
+  document.getElementById('panel-title').style.color = d.color;
+  document.getElementById('panel-meta').textContent = d.subtitle + ' · ' + d.year + ' 年发布';
+
+  const statusBadge = document.getElementById('status-badge');
+  statusBadge.textContent = d.statusLabel;
+  if (d.status === 'eol') {
+    statusBadge.style.background = '#FEE2E2';
+    statusBadge.style.color = '#DC2626';
+  } else {
+    statusBadge.style.background = '#DCFCE7';
+    statusBadge.style.color = '#16A34A';
+  }
+
+  // sections
+  const container = document.getElementById('sections-container');
+  container.innerHTML = '';
+  d.sections.forEach((s, i) => {
+    const div = document.createElement('div');
+    div.className = 'section';
+    div.style.borderBottomColor = d.color + '22';
+    div.innerHTML = `
+      <button class="section-toggle" style="color:${d.color}" onclick="toggleSection(this)">
+        ${s.title} <span class="section-icon">+</span>
+      </button>
+      <div class="section-body">${s.content}</div>
+    `;
+    container.appendChild(div);
+  });
+
+  document.getElementById('code-content').textContent = d.code;
+  document.getElementById('quick-guide').style.display = 'none';
+}
+
+function toggleSection(btn) {
+  const body = btn.nextElementSibling;
+  const icon = btn.querySelector('.section-icon');
+  const isOpen = body.classList.contains('open');
+  body.classList.toggle('open', !isOpen);
+  icon.textContent = isOpen ? '+' : '−';
+}
+
+function resetRects() {
+  const configs = [
+    { id: 'slf4j',   fill: '#F5F3FF', stroke: '#7C3AED', sw: '1.5' },
+    { id: 'log4j1',  fill: '#FAFAFA', stroke: '#9CA3AF', sw: '1'   },
+    { id: 'logback', fill: '#FAFAFA', stroke: '#0D9488', sw: '1'   },
+    { id: 'log4j2',  fill: '#FAFAFA', stroke: '#2563EB', sw: '1'   },
+  ];
+  configs.forEach(c => {
+    const r = document.getElementById('rect-' + c.id);
+    if (r) {
+      r.setAttribute('fill', c.fill);
+      r.setAttribute('stroke', c.stroke);
+      r.setAttribute('stroke-width', c.sw);
+    }
+  });
+}
+</script>
+</body>
+</html>
